@@ -1,3 +1,5 @@
+This repository was originally by jaxonb423, so it most likely wont get many updates anymore.
+
 # FisterQoL
 
 A quality-of-life mod for [Fister](https://fister.fun): HUD, crosshair, camera, audio, performance, clips, music, outfits, pets, custom themes, the **Track Day**, **macOS style** and **Notebook Club** and **Pixel Quest** built-in themes, a **desktop buddy** (Bisty by default, or your own image) and **Bad Translator**. Everything lives in the game's Settings under the **QoL** tab.
