@@ -21,13 +21,17 @@ once('\nvar PIXELQUEST_CSS=', '\nvar DARK_CSS=' + JSON.stringify(css) + ';\n' + 
 
 // 2. list it first in the Built-in theme picker
 once("THEMES={'track-day':{name:'Track Day',css:TRACKDAY_CSS},",
-  "THEMES={'dark':{name:'Dark',css:DARK_CSS,auto:fisterDarkAuto},'track-day':{name:'Track Day',css:TRACKDAY_CSS},");
+  "THEMES={'dark':{name:'Dark',css:DARK_CSS,auto:()=>fisterDarkReader.css(),start:()=>fisterDarkReader.start(autoRefresh),stop:()=>fisterDarkReader.stop()},'track-day':{name:'Track Day',css:TRACKDAY_CSS},");
 
 // 3. add the generated rules when the theme is applied, and redo them when the game adds stylesheets later
 once("styleEl.textContent=t?t.css:'';",
   "styleEl.textContent=t?t.css+themeAuto(t):'';");
+// start / stop a theme's live part (the Dark engine's inline-style watcher) when it's switched on or off
+once("if(t)document.documentElement.dataset.fisterBuiltin=id;else delete document.documentElement.dataset.fisterBuiltin;",
+  "if(t)document.documentElement.dataset.fisterBuiltin=id;else delete document.documentElement.dataset.fisterBuiltin;\n" +
+  " if(liveT!==t){if(liveT&&liveT.stop)try{liveT.stop();}catch{}liveT=t;if(t&&t.start)try{t.start();}catch(e){console.warn('[Fister QoL] theme start failed',e);}}");
 once("function apply(){const t=THEMES[id];",
-  "function themeAuto(t){if(!t.auto)return '';try{return t.auto();}catch(e){console.warn('[Fister QoL] dark theme generator failed',e);return '';}}\n" +
+  "let liveT=null;\nfunction themeAuto(t){if(!t.auto)return '';try{return t.auto();}catch(e){console.warn('[Fister QoL] dark theme generator failed',e);return '';}}\n" +
   "let autoTimer=0;function autoRefresh(){clearTimeout(autoTimer);autoTimer=setTimeout(()=>{const t=THEMES[id];if(t&&t.auto&&styleEl&&styleEl.isConnected)styleEl.textContent=t.css+themeAuto(t);},250);}\n" +
   "function watchSheets(ms){for(const m of ms)for(const n of m.addedNodes){if(!n||n.nodeType!==1||(n.id&&/^fister-qol-/.test(n.id)))continue;\n" +
   " if(n.tagName==='STYLE')autoRefresh();else if(n.tagName==='LINK'&&/stylesheet/i.test(n.rel)){if(n.sheet)autoRefresh();n.addEventListener('load',autoRefresh,{once:true});}}}\n" +
@@ -39,7 +43,7 @@ once("mo=new MutationObserver(()=>{if(THEMES[id])place();});",
 once(" {id:'trackday',name:'Track Day',css:TRACKDAY_CSS,html:''},",
   " {id:'dark',name:'Dark',css:DARK_CSS,html:''},\n {id:'trackday',name:'Track Day',css:TRACKDAY_CSS,html:''},");
 once("'Built-in themes restyle the whole game and every QoL overlay, and QoL overlays in clips use them too. Track Day:",
-  "'Built-in themes restyle the whole game and every QoL overlay, and QoL overlays in clips use them too. Dark: the game\\'s usual layout in charcoal greys with a blue accent, easy on the eyes at night. Track Day:");
+  "'Built-in themes restyle the whole game and every QoL overlay, and QoL overlays in clips use them too. Dark: works like the Dark Reader browser extension, turning every colour in the menus dark while keeping its hue. Track Day:");
 
 new Function(r); // syntax check
 const out = JSON.stringify({ format: b.format, version: ver, runtime: r, parser: b.parser, bisty: b.bisty });

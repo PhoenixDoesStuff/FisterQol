@@ -51,7 +51,7 @@ Download, Share and the editor's export use the finished version with your stick
 
 Settings → QoL → Customization → **Built-in theme**:
 
-- **Dark:** the game's usual layout, recoloured in charcoal greys with soft white text and a blue accent. Easy on the eyes at night. It also reads the game's own styles and darkens any light panel it finds, so newer screens (like Fister News) go dark too.
+- **Dark:** works like the Dark Reader browser extension's Dynamic mode. Every colour in the game's menus is converted: backgrounds go dark (#181a1b), text goes light (#e8e6e3), and hues are kept, so a green button stays green, just darker. It reads the game's own styles (and colours set in style attributes), so new screens go dark too. Images and the 3D world are left alone.
 - **Track Day:** bright racing-menu style: green header bars, white cards, chunky green buttons.
 - **macOS style (light / dark):** frosted translucent windows, centred titles with red, yellow and green buttons on the left, the system font, a blue accent, segmented-control tabs and dark HUD-style QoL overlays. Inspired by the Mac look; no Apple logos or artwork.
 
