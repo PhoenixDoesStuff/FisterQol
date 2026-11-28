@@ -1,0 +1,172 @@
+/* Dark — a FisterQoL UI theme that keeps the game's own layout and shapes and only swaps the colours:
+   charcoal windows, soft white text, a calm blue accent. Easy on the eyes at night. Gameplay UI stays readable. */
+:root{
+  --dk-bg:#121317; --dk-win:#1b1d23; --dk-card:#23262e; --dk-raised:#2c3039; --dk-hover:#353a45;
+  --dk-text:#e7e9ee; --dk-sub:#9aa1ad; --dk-line:#3a3f4b; --dk-line2:#2a2e37;
+  --dk-accent:#5b9dff; --dk-accent-hi:#7fb3ff; --dk-accent-bg:rgba(91,157,255,.16);
+  --dk-red:#ff6b6b; --dk-green:#4ad295; --dk-yellow:#f5c451;
+  --dk-header:linear-gradient(90deg,#20242c,#2a3140); --fister-react95-header-gradient:var(--dk-header);
+  --fq-theme-layer-z:1;
+  color-scheme:dark;
+}
+
+/* ---------- windows ---------- */
+:is(html,#fq-dk) :is(body,#fq-dk) :is(.win95-window,.fister95-window,.fister-react95-window[class],[id$="-window"],[id$="-modal"],#ui-layer [role=dialog]){
+  background:var(--dk-win)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important;
+  box-shadow:0 0 0 1px var(--dk-line),0 12px 32px rgba(0,0,0,.55)!important;
+}
+:is([class*="modal"]:not([class*="overlay"]):not([class*="backdrop"]),[class*="dialog"],[class*="popup"],[class*="panel"]:not([class*="backdrop"]):not([class*="overlay"]):not([class*="clips-panel-"]):not([class*="clip-editor"]),[class*="-window"],[class*="leaderboard"]:not(tr):not(td):not(li),[class*="server-browser"],[class*="round-over"]){
+  background-color:var(--dk-win)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important;
+}
+:is(.win95-content,.fister-react95-content[class],.settings-tab-content,.pause-menu-content,.settings-tabs){background:transparent!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .fister-react95-content[class]{background:transparent!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .fister-react95-frame{background:var(--dk-card)!important;border-color:var(--dk-line)!important;box-shadow:none!important}
+
+/* ---------- title bars ---------- */
+:is(html,#fq-dk) :is(body,#fq-dk) :is(.win95-title-bar,.win95-titlebar,.fister-react95-title-bar[class],.fister95-title,[class*="title-bar"]:not(.fister-react95-title-button),[class*="titlebar"]){
+  background:var(--dk-header)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important;text-shadow:none!important;box-shadow:inset 0 -1px 0 var(--dk-line)!important;
+}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(.win95-title-bar,.fister-react95-title-bar[class]) *{color:var(--dk-text)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(.win95-title-btn,.fister-react95-title-button)[class]{background:var(--dk-raised)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important;box-shadow:none!important;text-shadow:none!important}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(.win95-title-btn,.fister-react95-title-button)[class] *{color:var(--dk-text)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(.win95-title-btn,.fister-react95-title-button)[class]:hover{background:var(--dk-red)!important;color:#fff!important}
+
+/* ---------- text ---------- */
+:is(html,#fq-dk) :is(body,#fq-dk) :is(label,.settings-checkbox,.settings-checkbox-with-hint,.controls-mode-row,.volume-control,.volume-value){color:var(--dk-text)!important}
+:is(.settings-tab-content,.win95-content,.fister-react95-content) :is(h2,h3,h4){color:var(--dk-text)!important}
+.settings-note,.clip-editor-note:not(.clip-editor-warning){color:var(--dk-sub)!important}
+.clip-editor-warning{color:var(--dk-red)!important}
+a:not([class*="btn"]):not([class*="button"]){color:var(--dk-accent-hi)}
+
+/* ---------- sections ---------- */
+fieldset{background:var(--dk-card)!important;border-color:var(--dk-line)!important;color:var(--dk-text)!important;box-shadow:none!important}
+legend{background:transparent!important;color:var(--dk-sub)!important;border-color:var(--dk-line)!important;text-shadow:none!important}
+
+/* ---------- buttons ---------- */
+:where(button,.win95-btn,.win95-button,.fister-react95-button,.social-link-btn):where(:not(.win95-title-btn):not(.fister-react95-title-button)){
+  background:var(--dk-raised)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)!important;text-shadow:none!important;
+}
+:where(button,.win95-btn,.win95-button,.fister-react95-button):where(:not(.win95-title-btn):not(.fister-react95-title-button)):is(:hover,:focus-visible){background:var(--dk-hover)!important;border-color:var(--dk-accent)!important}
+:where(button,.win95-btn,.win95-button,.fister-react95-button):where(:not(.win95-title-btn):not(.fister-react95-title-button)):focus-visible{outline:2px solid var(--dk-accent)!important;outline-offset:1px}
+:where(button,.win95-btn,.win95-button,.fister-react95-button):where(:not(.win95-title-btn):not(.fister-react95-title-button)):active{background:var(--dk-card)!important;box-shadow:inset 0 2px 4px rgba(0,0,0,.4)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(.fister-button--gold,.fister-react95-button.fister-button--gold,button[type=submit],.primary,.btn-primary)[class]:not(:disabled){background:var(--dk-accent)!important;color:#0b1220!important;border-color:var(--dk-accent)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(.fister-button--gold,.fister-react95-button.fister-button--gold,button[type=submit],.primary,.btn-primary)[class]:not(:disabled):hover{background:var(--dk-accent-hi)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(button,.win95-btn,.fister-react95-button):disabled{background:var(--dk-card)!important;color:#5d6370!important;border-color:var(--dk-line2)!important;box-shadow:none!important;opacity:1!important}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(button,[role=button],a,li):is(.active,.selected,.is-active,.is-selected,[aria-pressed=true],[aria-current=true],[aria-current=page]):not(.win95-title-btn):not(.fister-react95-title-button):not([role=tab]){
+  background:var(--dk-accent-bg)!important;color:var(--dk-accent-hi)!important;border-color:var(--dk-accent)!important;text-shadow:none!important;
+}
+
+/* ---------- tabs ---------- */
+#settings-tabs,.settings-tabs,.clip-editor-tabs,#fister-qol-category-tabs,[role=tablist]{background:transparent!important;border-color:var(--dk-line)!important}
+[role=tab]{background:var(--dk-card)!important;color:var(--dk-sub)!important;border-color:var(--dk-line)!important;box-shadow:none!important;text-shadow:none!important}
+[role=tab]:hover{color:var(--dk-text)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) [role=tab]:is([aria-selected=true],.active,.is-active){background:var(--dk-raised)!important;color:var(--dk-text)!important;border-color:var(--dk-accent)!important;box-shadow:inset 0 -2px 0 var(--dk-accent)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-segmented .clips-segment[aria-pressed=true]{background:var(--dk-accent)!important;color:#0b1220!important;border-color:var(--dk-accent)!important}
+
+/* ---------- fields ---------- */
+:is(input[type=text],input[type=number],input[type=search],input[type=email],input:not([type]),select,textarea){
+  background:var(--dk-bg)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important;box-shadow:none!important;caret-color:var(--dk-accent);
+}
+:is(input,select,textarea)::placeholder{color:#6b7280!important}
+:is(input,select,textarea):focus{outline:none!important;border-color:var(--dk-accent)!important;box-shadow:0 0 0 2px var(--dk-accent-bg)!important}
+select option{background:var(--dk-win);color:var(--dk-text)}
+input[type=checkbox],input[type=radio],input[type=range],progress,meter{accent-color:var(--dk-accent)}
+*{scrollbar-color:#454b58 var(--dk-win)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--dk-win)}
+::-webkit-scrollbar-thumb{background:#454b58;border:2px solid var(--dk-win);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:#59606f}
+
+/* ---------- bottom bar ---------- */
+.win95-taskbar{background:var(--dk-bg)!important;border-color:var(--dk-line)!important;color:var(--dk-text)!important;box-shadow:inset 0 1px 0 var(--dk-line)!important}
+
+/* ---------- tables ---------- */
+table{background:var(--dk-card)!important;border-color:var(--dk-line)!important}
+th,thead td{background:var(--dk-raised)!important;color:var(--dk-sub)!important;border-color:var(--dk-line)!important;text-shadow:none!important}
+td{color:var(--dk-text)!important;background:transparent!important;border-color:var(--dk-line2)!important}
+tbody tr:nth-child(even) td{background:rgba(255,255,255,.025)!important}
+tbody tr:hover td{background:var(--dk-hover)!important}
+tbody tr:is(.self,.me,.you,.local,.current,.highlight,.highlighted,.active,.selected,[class*="local"],[class*="self"],[class*="current"]) td{background:var(--dk-accent-bg)!important;color:var(--dk-accent-hi)!important}
+
+/* ---------- gauges ---------- */
+progress{background:var(--dk-bg)}
+:is([class*="health"],[id*="health"]):is([class*="bar"],[class*="container"],[class*="wrap"],[class*="track"],[id*="bar"]){background:#2a1416!important;border-color:var(--dk-line)!important}
+
+/* ---------- notifications, tooltips ---------- */
+:is([class*="toast"],[class*="notification"],[class*="notice"],[class*="snackbar"]):not(#fister-qol-notice *){
+  background:var(--dk-raised)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important;box-shadow:0 8px 24px rgba(0,0,0,.5)!important;
+}
+:is([class*="tooltip"],[role=tooltip]){background:#0d0e11!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important}
+
+/* ---------- chat ---------- */
+#chat .chat-message,.chat-message{background:rgba(18,19,23,.82)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important;text-shadow:none!important}
+
+/* ---------- QoL overlays (also what clips paint) ---------- */
+#fister-qol-hud .qol-card,#fister-qol-music,#fister-qol-keystrokes .fister95-key-surface{background:rgba(27,29,35,.9)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important}
+#fister-qol-hud :is(.qol-line,.qol-subline){color:var(--dk-text)!important}
+#fister-qol-hud .qol-meter{background:var(--dk-bg)!important;border-color:var(--dk-line)!important}
+#fister-qol-hud .qol-meter-fill{background:var(--dk-accent)!important}
+#fister-qol-hud .qol-key,#fister-qol-keystrokes [data-code]{background:var(--dk-raised)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important;box-shadow:none!important}
+#fister-qol-hud .qol-key.on,#fister-qol-keystrokes [data-code][data-pressed=true]{background:var(--dk-accent)!important;color:#0b1220!important;border-color:var(--dk-accent)!important}
+#fister-qol-fps{background:rgba(18,19,23,.85)!important;color:var(--dk-green)!important;border-color:var(--dk-line)!important}
+#fister-qol-music .music-titlebar{background:var(--dk-header)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important}
+#fister-settings-tools{background:var(--dk-win)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important}
+.fister-qol-emoji-picker{background:var(--dk-win)!important;border-color:var(--dk-line)!important;color:var(--dk-text)!important}
+.fister-qol-staff-badge,.fister-qol-creator-badge{background:var(--dk-accent-bg)!important;color:var(--dk-accent-hi)!important;border-color:var(--dk-accent)!important}
+
+/* ---------- Clips window and clip editor ---------- */
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-backdrop.clips-panel-backdrop{background:rgba(0,0,0,.6)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window :is(.clips-panel-body,.clips-panel-header,.clips-panel-header-text,.clips-panel-editor,.clip-editor,.clip-editor-top,.clip-editor-main,.clip-editor-side,.clip-editor-timeline-box,.clip-editor-actions,.clips-panel-note,.clips-panel-subnote,.clips-panel-empty,.clips-panel-signin){background:transparent!important;border-color:var(--dk-line)!important;box-shadow:none!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clips-panel-note{color:var(--dk-text)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window :is(.clips-panel-subnote,.clips-card-age,.clip-editor-save-state){color:var(--dk-sub)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-time{color:var(--dk-text)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clips-card{background:var(--dk-card)!important;border-color:var(--dk-line)!important;color:var(--dk-text)!important;box-shadow:0 2px 8px rgba(0,0,0,.35)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clips-card:hover{border-color:var(--dk-accent)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clips-card-preview.clips-card-preview{background:#000!important;border-color:var(--dk-line)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window :is(.clips-card-duration,.clips-card-edited){background:rgba(0,0,0,.7)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clips-card-edited{color:var(--dk-accent-hi)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window :is(.clips-card-status,.clip-editor-status){color:var(--dk-accent-hi)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clips-link.clips-link{background:none!important;border:0!important;box-shadow:none!important;color:var(--dk-sub)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clips-link.clips-link:hover{color:var(--dk-text)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clips-delete:is(:hover,[data-confirm=yes]){color:var(--dk-red)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-title{color:var(--dk-text)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window :is(.clip-editor-keys,.clip-editor-guide,.clip-editor-item,.clips-panel-enable,.clip-editor-panel){background:var(--dk-card)!important;border-color:var(--dk-line)!important;color:var(--dk-text)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-keys kbd{background:var(--dk-raised)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-stage-box{background:#000!important;border-color:var(--dk-line)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-timeline{background:var(--dk-bg)!important;border-color:var(--dk-line)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-lane-labels{color:var(--dk-sub)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window :is(.clip-editor-lane-text,.clip-editor-lane-sound){background:var(--dk-card)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-piece.clip-editor-piece{background:var(--dk-accent-bg)!important;border-color:var(--dk-accent)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-piece.clip-editor-piece.is-selected{background:rgba(245,196,81,.18)!important;border-color:var(--dk-yellow)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-handle.clip-editor-handle{background:var(--dk-text)!important;border-color:var(--dk-bg)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-bar.clip-editor-bar{background:var(--dk-raised)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important;text-shadow:none!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-bar.clip-editor-bar.is-selected{background:var(--dk-accent)!important;color:#0b1220!important;border-color:var(--dk-accent)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-bar.clip-editor-bar-sound{border-color:var(--dk-green)!important;color:var(--dk-green)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-playhead{background:var(--dk-red)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-playhead::before{border-top-color:var(--dk-red)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .clips-panel-window .clip-editor-color{border-color:var(--dk-line)!important}
+
+/* ---------- the game's own React95 parts (their class rules beat plain element selectors) ---------- */
+:is(html,#fq-dk) :is(body,#fq-dk) .fister-react95-window[class] > .draggable[class]{background:var(--dk-header)!important;color:var(--dk-text)!important;box-shadow:inset 0 -1px 0 var(--dk-line)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .fister-react95-window[class] > .draggable[class] *{color:var(--dk-text)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(fieldset,.fister-react95-fieldset,.settings-group)[class]{background:var(--dk-card)!important;border-color:var(--dk-line)!important;color:var(--dk-text)!important;box-shadow:none!important}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(fieldset,.fister-react95-fieldset)[class] > legend[class]{background:transparent!important;color:var(--dk-sub)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) [role=tab][class]{background:var(--dk-card)!important;color:var(--dk-sub)!important;border-color:var(--dk-line)!important;box-shadow:none!important;text-shadow:none!important}
+:is(html,#fq-dk) :is(body,#fq-dk) [role=tab][class]:hover{color:var(--dk-text)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) [role=tab][class]:is([aria-selected=true],.active,.is-active){background:var(--dk-raised)!important;color:var(--dk-text)!important;border-color:var(--dk-accent)!important;box-shadow:inset 0 -2px 0 var(--dk-accent)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .settings-tab-panels[class]{background:var(--dk-win)!important;border-color:var(--dk-line)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(input[type=text],input[type=number],input[type=search],input[type=email],input:not([type]),select,textarea)[class]{background:var(--dk-bg)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important}
+
+/* ---------- landing screen ---------- */
+:is(html,#fq-dk) :is(body,#fq-dk) #join-btn.fister-button--quickplay{background:var(--dk-accent)!important;color:#0b1220!important;border-color:var(--dk-accent)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) #join-btn.fister-button--quickplay *{color:#0b1220!important}
+:is(html,#fq-dk) :is(body,#fq-dk) #join-btn.fister-button--quickplay:hover{background:var(--dk-accent-hi)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(#account-cta-callout,.landing-referral-arrival-callout){background:#2b2614!important;color:var(--dk-text)!important;border-color:#5a4a1c!important}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(#account-cta-callout,.landing-referral-arrival-callout) *{color:inherit!important}
+:is(html,#fq-dk) :is(body,#fq-dk) :is(#account-cta-callout,.landing-referral-arrival-callout) :is(div:first-child,.landing-referral-arrival-title){color:var(--dk-yellow)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .guest-rewards{background:var(--dk-card)!important;border-color:var(--dk-line)!important;box-shadow:none!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .guest-rewards-title{background:var(--dk-header)!important;color:var(--dk-text)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .guest-rewards-body{background:var(--dk-card)!important;color:var(--dk-text)!important;border-color:var(--dk-line)!important}
+:is(html,#fq-dk) :is(body,#fq-dk) .guest-rewards-body :is(li,b,ul,span,div,p){color:var(--dk-text)!important}
+
+#game-loading-title{color:var(--dk-text)!important}

@@ -1,0 +1,55 @@
+// Rebuilds the QoL runtime bundle with the Dark built-in theme added, and points FisterQoL.user.js at it.
+// The original source of the runtime isn't in this repo, so this patches the 2.3.5 bundle (the last one built
+// from source) at a few exact spots and fails loudly if any spot isn't found exactly once.
+//
+// usage (from the repo root):  node tools/build-bundle.js <newVersion>
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const repo = path.join(__dirname, '..');
+const ver = process.argv[2];
+if (!/^\d+\.\d+\.\d+$/.test(ver || '')) throw Error('usage: node tools/build-bundle.js <version>');
+const BASE = path.join(repo, 'dist', 'fisterqol-bundle-2.3.5-ca6a48bfeb.json');
+
+const b = JSON.parse(fs.readFileSync(BASE, 'utf8'));
+let r = b.runtime;
+function once(a, rep) { if (r.split(a).length !== 2) throw Error('anchor not found exactly once: ' + a.slice(0, 70)); r = r.replace(a, () => rep); }
+
+const css = fs.readFileSync(path.join(__dirname, 'dark-theme.css'), 'utf8').replace(/\r\n/g, '\n');
+const auto = fs.readFileSync(path.join(__dirname, 'dark-auto.js'), 'utf8').replace(/\r\n/g, '\n');
+
+// 1. the theme's CSS and its stylesheet reader
+once('\nvar PIXELQUEST_CSS=', '\nvar DARK_CSS=' + JSON.stringify(css) + ';\n' + auto + '\nvar PIXELQUEST_CSS=');
+
+// 2. list it first in the Built-in theme picker
+once("THEMES={'track-day':{name:'Track Day',css:TRACKDAY_CSS},",
+  "THEMES={'dark':{name:'Dark',css:DARK_CSS,auto:fisterDarkAuto},'track-day':{name:'Track Day',css:TRACKDAY_CSS},");
+
+// 3. add the generated rules when the theme is applied, and redo them when the game adds stylesheets later
+once("styleEl.textContent=t?t.css:'';",
+  "styleEl.textContent=t?t.css+themeAuto(t):'';");
+once("function apply(){const t=THEMES[id];",
+  "function themeAuto(t){if(!t.auto)return '';try{return t.auto();}catch(e){console.warn('[Fister QoL] dark theme generator failed',e);return '';}}\n" +
+  "let autoTimer=0;function autoRefresh(){clearTimeout(autoTimer);autoTimer=setTimeout(()=>{const t=THEMES[id];if(t&&t.auto&&styleEl&&styleEl.isConnected)styleEl.textContent=t.css+themeAuto(t);},250);}\n" +
+  "function watchSheets(ms){for(const m of ms)for(const n of m.addedNodes){if(!n||n.nodeType!==1||(n.id&&/^fister-qol-/.test(n.id)))continue;\n" +
+  " if(n.tagName==='STYLE')autoRefresh();else if(n.tagName==='LINK'&&/stylesheet/i.test(n.rel)){if(n.sheet)autoRefresh();n.addEventListener('load',autoRefresh,{once:true});}}}\n" +
+  "function apply(){const t=THEMES[id];");
+once("mo=new MutationObserver(()=>{if(THEMES[id])place();});",
+  "mo=new MutationObserver(ms=>{if(THEMES[id])place();if(THEMES[id]&&THEMES[id].auto)watchSheets(ms);});");
+
+// 4. a Theme Creator template, and the description under the picker
+once(" {id:'trackday',name:'Track Day',css:TRACKDAY_CSS,html:''},",
+  " {id:'dark',name:'Dark',css:DARK_CSS,html:''},\n {id:'trackday',name:'Track Day',css:TRACKDAY_CSS,html:''},");
+once("'Built-in themes restyle the whole game and every QoL overlay, and QoL overlays in clips use them too. Track Day:",
+  "'Built-in themes restyle the whole game and every QoL overlay, and QoL overlays in clips use them too. Dark: the game\\'s usual layout in charcoal greys with a blue accent, easy on the eyes at night. Track Day:");
+
+new Function(r); // syntax check
+const out = JSON.stringify({ format: b.format, version: ver, runtime: r, parser: b.parser, bisty: b.bisty });
+const sha = crypto.createHash('sha256').update(out, 'utf8').digest('hex');
+const name = `fisterqol-bundle-${ver}-${sha.slice(0, 10)}.json`;
+fs.writeFileSync(path.join(repo, 'dist', name), out);
+
+const us = path.join(repo, 'FisterQoL.user.js');
+let u = fs.readFileSync(us, 'utf8');
+u = u.replace(/const QOL_BUNDLE=\{[^\n]*\};/, () => `const QOL_BUNDLE={version:${JSON.stringify(ver)},sha256:${JSON.stringify(sha)},url:"https://raw.githubusercontent.com/PhoenixDoesStuff/FisterQol/main/dist/${name}"};`);
+u = u.replace(/^(\/\/ @version\s+)\S+/m, (_, p) => p + ver);
+fs.writeFileSync(us, u);
+console.log('built dist/' + name);
