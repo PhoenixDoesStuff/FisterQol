@@ -2,12 +2,12 @@ This repository was originally by jaxonb423, so it most likely wont get many upd
 
 # FisterQoL
 
-A quality-of-life mod for [Fister](https://fister.fun): HUD, crosshair, camera, audio, performance, clips, music, outfits, pets, custom themes, the **Track Day**, **macOS style** and **Notebook Club** and **Pixel Quest** built-in themes, a **desktop buddy** (Bisty by default, or your own image) and **Bad Translator**. Everything lives in the game's Settings under the **QoL** tab.
+A quality-of-life mod for [Fister](https://fister.fun): HUD, crosshair, camera, audio, performance, clips, music, outfits, pets, custom themes, the **Dark mode**, **Track Day**, **macOS style** and **Notebook Club** and **Pixel Quest** built-in themes, a **desktop buddy** (Bisty by default, or your own image) and **Bad Translator**. Everything lives in the game's Settings under the **QoL** tab.
 
 ## Install (browser)
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/).
-2. Open **[FisterQoL.user.js](https://raw.githubusercontent.com/jaxonb423/fisterqol/main/FisterQoL.user.js)** and click Install.
+2. Open **[FisterQoL.user.js](https://raw.githubusercontent.com/PhoenixDoesStuff/FisterQol/main/FisterQoL.user.js)** and click Install.
 3. Disable any older FisterQoL scripts so only this one is enabled.
 4. Open fister.fun. The first launch downloads the QoL runtime once (about 1.2 MB); later launches use the saved copy.
 
@@ -51,6 +51,7 @@ Download, Share and the editor's export use the finished version with your stick
 
 Settings → QoL → Customization → **Built-in theme**:
 
+- **Dark mode:** the game's usual layout, recoloured in charcoal greys with soft white text and a blue accent. Easy on the eyes at night.
 - **Track Day:** bright racing-menu style: green header bars, white cards, chunky green buttons.
 - **macOS style (light / dark):** frosted translucent windows, centred titles with red, yellow and green buttons on the left, the system font, a blue accent, segmented-control tabs and dark HUD-style QoL overlays. Inspired by the Mac look; no Apple logos or artwork.
 

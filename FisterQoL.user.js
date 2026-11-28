@@ -2,7 +2,7 @@
 // @name         Fister QoL — Browser
 // @namespace    fister-qol.local
 // @author       jaxonb423
-// @version      2.3.10
+// @version      2.4.0
 // @description  The all-in-one Fister quality-of-life pack: HUD, crosshair, clips, themes and much more, all in the QoL tab.
 // @match        https://fister.fun/*
 // @match        https://www.fister.fun/*
@@ -16,8 +16,8 @@
 // @connect      raw.githubusercontent.com
 // @connect      githubusercontent.com
 // @connect      translate.googleapis.com
-// @updateURL    https://raw.githubusercontent.com/jaxonb423/fisterqol/main/FisterQoL.user.js
-// @downloadURL  https://raw.githubusercontent.com/jaxonb423/fisterqol/main/FisterQoL.user.js
+// @updateURL    https://raw.githubusercontent.com/PhoenixDoesStuff/FisterQol/main/FisterQoL.user.js
+// @downloadURL  https://raw.githubusercontent.com/PhoenixDoesStuff/FisterQol/main/FisterQoL.user.js
 // @noframes
 // @fister-id    fisterqol
 // @fister-tags  qol hud themes clips
@@ -44,7 +44,7 @@ if(typeof GM_xmlhttpRequest==='function'&&!window.__fisterQolHttpGet){
 }
 // The heavy parts (QoL runtime, JS parser, Bisty) live in a bundle on GitHub so this script stays small
 // and Tampermonkey can inject it before the game starts. Downloaded once, checked against this fingerprint, then cached.
-const QOL_BUNDLE={version:"2.3.5",sha256:"ca6a48bfeb186d6c87dea6d01ea8870ed038f17b877624fc5430cae803340c6c",url:"https://raw.githubusercontent.com/jaxonb423/fisterqol/main/dist/fisterqol-bundle-2.3.5-ca6a48bfeb.json"};
+const QOL_BUNDLE={version:"2.4.0",sha256:"599033e8899b85cd9bdb198bae35c0955ea55167af2daff24dfe2ae4c30a1408",url:"https://raw.githubusercontent.com/PhoenixDoesStuff/FisterQol/main/dist/fisterqol-bundle-2.4.0-599033e889.json"};
 let RUNTIME='',IMG='';
 function qolBundleDb(){return new Promise((res,rej)=>{const r=indexedDB.open('fister-qol-bundle',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function qolBundleIdb(mode,fn){const db=await qolBundleDb();try{return await new Promise((res,rej)=>{const tx=db.transaction('b',mode),q=fn(tx.objectStore('b'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error);});}finally{db.close();}}
