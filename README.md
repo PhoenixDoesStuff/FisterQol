@@ -67,7 +67,7 @@ Track Day, the three-colour gradient, and the Midnight and Neon Arcade templates
 
 ## Desktop buddy
 
-Settings → QoL → Customization → **Desktop buddy**. A little desktop pet that lives on top of the game, a bit like Shimeji: it walks around, sits down, dozes off when you leave it alone, hops, climbs up the sides of the screen and crawls along the top. Drag it, throw it (throw it hard at a side and it may grab on), or click it to pet it.
+Settings → QoL → Customization → **Desktop buddy**. A little desktop pet that lives on top of the game, a bit like Shimeji: it walks around, sits down, dozes off when you leave it alone, hops, climbs up the sides of the screen and crawls along the top. Drag it, throw it (throw it hard at a side and it may grab on), or click it to pet it. **Call buddy** drops in another copy (up to 30); **Remove copies** clears them and keeps the original. Copies go away when you reload.
 
 It's Bisty by default. Pick **Custom images** to use your own pictures, one per action. Every one is optional except Idle, and an action without a picture uses the one listed next to it:
 

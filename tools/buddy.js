@@ -27,14 +27,13 @@ const LABEL=Object.fromEntries(ACTIONS.map(a=>[a[0],a[1]]));
 const dbKey=a=>a==='idle'?'custom':'act:'+a;
 
 let S=load();if(S.kind!=='custom')S.kind='bisty';if(!S.names||typeof S.names!=='object')S.names={};
-let el=null,rot=null,art=null,styleEl=null,raf=0,last=0,visible=false,started=false;
+let styleEl=null,raf=0,last=0,visible=false,started=false;
 let acts={};                  // action -> object URL of its image
-const imgs=new Map();         // url -> preloaded <img>
+const probes=new Map();       // url -> <img> used to learn the picture's shape
 const aspect=new Map();       // url -> height / width
-let shown={url:'',action:'idle',own:false,R:0,fx:1,iw:80,ih:80},drawn={sx:1,sy:1,tilt:0};
+const buddies=[];             // buddies[0] is the original; the rest are copies from "Call buddy"
+const MAX_BUDDIES=30;
 const listeners=new Set();
-const P={x:0,y:-200,vx:0,vy:0,w:80,h:80,ground:false,face:1,mode:'air',side:'l',dir:1,moving:true,squash:0,tilt:0,spin:0,thrown:false,
-  next:0,held:null,samples:[],downAt:0,downX:0,downY:0,moved:0,happyUntil:0,landUntil:0,hardLanding:false,dropped:false,lastTouch:0,lastZ:0};
 
 function load(){try{return {...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch{return {...DEF};}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch{}}
@@ -44,12 +43,12 @@ function set(k,v){S={...S,[k]:v};save();sync();emit();}
 // ---------- image storage ----------
 function db(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function idb(mode,fn){const d=await db();try{return await new Promise((res,rej)=>{const tx=d.transaction(ST,mode),q=fn(tx.objectStore(ST));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error);});}finally{d.close();}}
-function setUrl(a,blob){if(acts[a]){imgs.delete(acts[a]);aspect.delete(acts[a]);URL.revokeObjectURL(acts[a]);}if(blob){acts[a]=URL.createObjectURL(blob);preload(acts[a]);}else delete acts[a];}
+function setUrl(a,blob){if(acts[a]){const old=acts[a];probes.delete(old);aspect.delete(old);for(const b of buddies)b.forget(old);URL.revokeObjectURL(old);}if(blob){acts[a]=URL.createObjectURL(blob);probe(acts[a]);}else delete acts[a];}
 async function loadCustom(){
   for(const [a] of ACTIONS){let b=null;try{b=await idb('readonly',s=>s.get(dbKey(a)));}catch{}setUrl(a,b||null);}
   emit();}
-function preload(url){if(imgs.has(url))return imgs.get(url);const i=document.createElement('img');i.alt='';i.draggable=false;i.decoding='async';
-  i.onload=()=>{aspect.set(url,i.naturalWidth&&i.naturalHeight?i.naturalHeight/i.naturalWidth:1);if(shown.url===url)layout(true);};i.src=url;imgs.set(url,i);return i;}
+function probe(url){if(probes.has(url))return;const i=new Image();i.decoding='async';
+  i.onload=()=>{aspect.set(url,i.naturalWidth&&i.naturalHeight?i.naturalHeight/i.naturalWidth:1);for(const b of buddies)b.reshape(url);};i.src=url;probes.set(url,i);}
 
 // Animated GIF / WebP / PNG files carry their own repeat count, and many are saved to play only once.
 // Rewrite that count to "forever" so every action image keeps looping.
@@ -84,7 +83,7 @@ async function importAction(a,file){
   try{const bytes=loopForever(new Uint8Array(await file.arrayBuffer()),file.type);const blob=new Blob([bytes],{type:file.type});
     await idb('readwrite',s=>s.put(blob,dbKey(a)));setUrl(a,blob);}catch(e){return 'Could not store the image: '+(e&&e.message||e);}
   const name=String(file.name).slice(0,80);S={...S,names:{...S.names,[a]:name},...(a==='idle'?{kind:'custom',customName:name}:{})};save();
-  if(a==='idle')summon();sync();emit();return (a==='idle'?'Loaded ':LABEL[a]+': loaded ')+file.name+'.';}
+  if(a==='idle'&&buddies[0])buddies[0].drop(innerWidth/2);sync();emit();return (a==='idle'?'Loaded ':LABEL[a]+': loaded ')+file.name+'.';}
 const importImage=file=>importAction('idle',file);
 async function removeAction(a){try{await idb('readwrite',s=>s.delete(dbKey(a)));}catch{}setUrl(a,null);
   const names={...S.names};delete names[a];S={...S,names,...(a==='idle'?{kind:'bisty',customName:''}:{})};save();sync();emit();}
@@ -93,18 +92,18 @@ async function removeAllActions(){for(const [a] of ACTIONS)if(a!=='idle'&&acts[a
 
 // ---------- DOM ----------
 const CSS=`
-#fister-qol-buddy{position:fixed;left:0;top:0;z-index:2147479500;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform;filter:drop-shadow(0 3px 2px #0004)}
-#fister-qol-buddy.held{cursor:grabbing}
-#fister-qol-buddy[hidden]{display:none}
-#fister-qol-buddy .fqb-rot{position:absolute;transform-origin:50% 50%}
-#fister-qol-buddy .fqb-art{width:100%;height:100%;transform-origin:50% 100%}
-#fister-qol-buddy .fqb-art>img{transform-origin:50% 100%;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none;object-fit:contain}
-#fister-qol-buddy,#fister-qol-buddy .fqb-rot,#fister-qol-buddy .fqb-art,#fister-qol-buddy img{background:none!important;border:0!important;box-shadow:none!important;outline:0!important;border-radius:0!important}
-#fister-qol-buddy.fx.walk .fqb-art>img{animation:fqbWaddle .34s ease-in-out infinite alternate}
-#fister-qol-buddy.fx.held .fqb-art>img{animation:fqbDangle .5s ease-in-out infinite alternate}
-#fister-qol-buddy.fx.happy .fqb-art>img{animation:fqbHop .3s ease-out 2}
-#fister-qol-buddy.fx.sleep .fqb-art>img{animation:fqbBreathe 2.4s ease-in-out infinite}
-#fister-qol-buddy.fx.sit .fqb-art>img{transform:scale(1.06,.86)}
+.fister-qol-buddy{position:fixed;left:0;top:0;z-index:2147479500;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform;filter:drop-shadow(0 3px 2px #0004)}
+.fister-qol-buddy.held{cursor:grabbing}
+.fister-qol-buddy[hidden]{display:none}
+.fister-qol-buddy .fqb-rot{position:absolute;transform-origin:50% 50%}
+.fister-qol-buddy .fqb-art{width:100%;height:100%;transform-origin:50% 100%}
+.fister-qol-buddy .fqb-art>img{transform-origin:50% 100%;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none;object-fit:contain}
+.fister-qol-buddy,.fister-qol-buddy .fqb-rot,.fister-qol-buddy .fqb-art,.fister-qol-buddy img{background:none!important;border:0!important;box-shadow:none!important;outline:0!important;border-radius:0!important}
+.fister-qol-buddy.fx.walk .fqb-art>img{animation:fqbWaddle .34s ease-in-out infinite alternate}
+.fister-qol-buddy.fx.held .fqb-art>img{animation:fqbDangle .5s ease-in-out infinite alternate}
+.fister-qol-buddy.fx.happy .fqb-art>img{animation:fqbHop .3s ease-out 2}
+.fister-qol-buddy.fx.sleep .fqb-art>img{animation:fqbBreathe 2.4s ease-in-out infinite}
+.fister-qol-buddy.fx.sit .fqb-art>img{transform:scale(1.06,.86)}
 @keyframes fqbWaddle{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(-3%)}}
 @keyframes fqbDangle{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @keyframes fqbHop{50%{transform:translateY(-8%) scale(1.04,.96)}}
@@ -112,19 +111,56 @@ const CSS=`
 .fqb-heart{position:fixed;z-index:2147479501;pointer-events:none;font:20px/1 sans-serif;color:#ff6fb5;text-shadow:0 0 2px #fff,0 0 4px #fff;animation:fqbHeart 1s ease-out forwards}
 .fqb-heart.z{font:italic 700 16px/1 sans-serif;color:#8fb3ff;animation-duration:1.8s}
 @keyframes fqbHeart{from{transform:translate(0,0) scale(.6);opacity:1}to{transform:translate(var(--dx),-70px) scale(1.25);opacity:0}}
-@media (prefers-reduced-motion:reduce){#fister-qol-buddy *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.fister-qol-buddy *{animation:none!important}}
 `;
 function build(){
-  if(el)return;
+  if(styleEl)return;
   styleEl=document.createElement('style');styleEl.id='fister-qol-buddy-style';styleEl.textContent=CSS;(document.head||document.documentElement).appendChild(styleEl);
-  el=document.createElement('div');el.id='fister-qol-buddy';el.hidden=true;el.title='Drag me, throw me. Click to pet.';el.setAttribute('role','img');el.setAttribute('aria-label','Desktop buddy');
-  rot=document.createElement('div');rot.className='fqb-rot';art=document.createElement('div');art.className='fqb-art';rot.appendChild(art);el.appendChild(rot);document.body.appendChild(el);
-  el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
-  el.addEventListener('dragstart',e=>e.preventDefault());el.addEventListener('contextmenu',e=>e.preventDefault());
-  preload(BISTY_IMG);}
+  probe(BISTY_IMG);}
 
 // ---------- which picture to show ----------
 const custom=()=>S.kind==='custom'&&!!acts.idle;
+function resolve(a){if(!custom())return {url:BISTY_IMG,name:'bisty',own:false};
+  let x=a;while(x&&!acts[x])x=FALLBACK[x];x=x||'idle';return {url:acts[x],name:x,own:x===a};}
+function shouldShow(){return !!(S.enabled&&document.body&&!document.hidden&&(!S.onlyMenu||!document.body.classList.contains('in-game')));}
+const G=2600,BOUNCE=.52,WALL=.6,WALK=75,CLIMB=58,CRAWL=60;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+// ---------- all buddies ----------
+function sync(){
+  if(!document.body)return;build();if(!buddies.length)buddies.push(makeBuddy());
+  const show=shouldShow();
+  if(show&&!visible){visible=true;for(const b of buddies)b.el.hidden=false;if(!buddies[0].dropped){buddies[0].dropped=true;buddies[0].drop();}last=performance.now();if(!raf)raf=requestAnimationFrame(tick);}
+  else if(!show&&visible){visible=false;for(const b of buddies){b.el.hidden=true;b.hide();}}
+  if(visible){const now=performance.now();for(const b of buddies)b.render(now);}}
+function tick(now){raf=0;if(!visible)return;const dt=Math.min(1/30,Math.max(0,(now-last)/1000));last=now;
+  for(const b of buddies){b.step(now,dt);b.render(now);}
+  raf=requestAnimationFrame(tick);}
+// "Call buddy": drop another copy of the buddy in from the top of the screen
+function summon(){if(!document.body)return 'The page is not ready yet.';build();
+  if(buddies.length>=MAX_BUDDIES)return "That's "+MAX_BUDDIES+' buddies, the most there can be.';
+  buddies.push(makeBuddy());
+  const b=buddies[buddies.length-1];b.dropped=true;b.drop(innerWidth*(.15+Math.random()*.7));
+  if(visible){b.el.hidden=false;if(!raf){last=performance.now();raf=requestAnimationFrame(tick);}}
+  emit();return buddies.length===1?'Here it comes.':buddies.length+' buddies.';}
+// keep only the original buddy
+function removeCopies(){const n=buddies.length-1;for(const b of buddies.splice(1))b.remove();emit();return n>0?(n===1?'Removed 1 copy.':'Removed '+n+' copies.'):'There are no copies.';}
+
+// ---------- one buddy ----------
+// Each buddy has its own element, position and state; settings and pictures are shared.
+function makeBuddy(){
+const el=document.createElement('div');el.className='fister-qol-buddy';el.hidden=!visible;el.title='Drag me, throw me. Click to pet.';el.setAttribute('role','img');el.setAttribute('aria-label','Desktop buddy');
+const rot=document.createElement('div');rot.className='fqb-rot';const art=document.createElement('div');art.className='fqb-art';rot.appendChild(art);el.appendChild(rot);
+if(!buddies.length)el.id='fister-qol-buddy';
+document.body.appendChild(el);
+const P={x:0,y:-200,vx:0,vy:0,w:80,h:80,ground:false,face:1,mode:'air',side:'l',dir:1,moving:true,squash:0,tilt:0,spin:0,thrown:false,
+  next:0,held:null,samples:[],downAt:0,downX:0,downY:0,moved:0,happyUntil:0,landUntil:0,hardLanding:false,lastTouch:performance.now(),lastZ:0};
+let shown={url:'',action:'idle',own:false,R:0,fx:1,iw:80,ih:80},drawn={sx:1,sy:1,tilt:0};
+const imgs=new Map();
+function imgFor(url){let i=imgs.get(url);if(!i){i=document.createElement('img');i.alt='';i.draggable=false;i.decoding='async';i.src=url;imgs.set(url,i);}return i;}
+el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+el.addEventListener('dragstart',e=>e.preventDefault());el.addEventListener('contextmenu',e=>e.preventDefault());
+
 function actionNow(now){
   if(P.held)return 'held';
   if(P.mode==='climb')return 'climb';
@@ -133,8 +169,6 @@ function actionNow(now){
   if(now<P.happyUntil)return 'pet';
   if(now<P.landUntil)return 'land';
   return P.mode==='walk'?'walk':P.mode==='sit'?'sit':P.mode==='sleep'?'sleep':'idle';}
-function resolve(a){if(!custom())return {url:BISTY_IMG,name:'bisty',own:false};
-  let x=a;while(x&&!acts[x])x=FALLBACK[x];x=x||'idle';return {url:acts[x],name:x,own:x===a};}
 // Without its own picture, climbing turns the picture on its side and the ceiling turns it upside down,
 // so the feet always point at the edge it's holding on to. Pictures are assumed to face right unless set otherwise.
 function pose(a,r){
@@ -159,14 +193,7 @@ function layout(force){
 function clamp(){const W=innerWidth,H=innerHeight;P.x=Math.max(0,Math.min(W-P.w,P.x));if(P.y>H-P.h)P.y=H-P.h;}
 
 // ---------- visibility ----------
-function shouldShow(){return !!(S.enabled&&document.body&&!document.hidden&&(!S.onlyMenu||!document.body.classList.contains('in-game')));}
-function sync(){
-  if(!document.body)return;build();const show=shouldShow();
-  if(show&&!visible){visible=true;el.hidden=false;if(!P.dropped){P.dropped=true;drop();}last=performance.now();if(!raf)raf=requestAnimationFrame(tick);}
-  else if(!show&&visible){visible=false;el.hidden=true;if(P.held)release(0,0);}
-  if(visible)render(performance.now());}
 function drop(x){P.mode='air';P.ground=false;P.x=x!=null?x:innerWidth*(.62+Math.random()*.2)-P.w/2;P.vx=(Math.random()-.5)*120;P.vy=0;P.thrown=false;clamp();P.y=-P.h-10;}
-function summon(){P.dropped=true;P.lastTouch=performance.now();drop(innerWidth/2-P.w/2);if(visible&&!raf){last=performance.now();raf=requestAnimationFrame(tick);}}
 
 // ---------- input ----------
 function down(e){if(e.button!==0&&e.pointerType==='mouse')return;e.preventDefault();e.stopPropagation();
@@ -192,11 +219,9 @@ function hearts(n){const grumpy=!custom();for(let i=0;i<n;i++)setTimeout(()=>{if
   particle((grumpy?['💢','!','💢','#']:['♥','♥','✦','♥'])[i%4],(grumpy?['#e8432e','#f7a928','#e8432e','#5b3a24']:['#ff6fb5','#b48cff','#ffb347','#5cc9b0'])[i%4]);},i*90);}
 
 // ---------- behaviour ----------
-const G=2600,BOUNCE=.52,WALL=.6,WALK=75,CLIMB=58,CRAWL=60;
-const rnd=(a,b)=>a+Math.random()*(b-a);
 function startClimb(side,now){P.mode='climb';P.side=side;P.ground=false;P.vx=P.vy=0;P.tilt=0;P.spin=0;P.thrown=false;P.moving=true;P.next=now+rnd(900,3200);}
 function letGo(push){P.mode='air';P.ground=false;P.vx=push;P.vy=push?-120:0;P.thrown=false;P.next=0;}
-function tick(now){raf=0;if(!visible)return;const dt=Math.min(1/30,Math.max(0,(now-last)/1000));last=now;
+function step(now,dt){
   const W=innerWidth,H=innerHeight,speed=P.w/120;
   if(P.held){P.tilt*=Math.pow(.02,dt);}
   else if(P.mode==='climb'){
@@ -227,7 +252,7 @@ function tick(now){raf=0;if(!visible)return;const dt=Math.min(1/30,Math.max(0,(n
       else{P.vx=0;if(S.wander&&now>P.next)decide(now);}}}
   if(P.mode==='sleep'&&P.ground&&now-P.lastZ>1400){P.lastZ=now;particle('z','#8fb3ff','z');}
   P.squash*=Math.pow(.004,dt);
-  render(now);raf=requestAnimationFrame(tick);}
+}
 function decide(now){const r=Math.random(),bored=now-P.lastTouch>40000;
   if(r<.45){P.mode='walk';P.face=Math.random()<.5?-1:1;P.next=now+rnd(1400,4000);}
   else if(r<.6){P.vy=-560-Math.random()*240;P.vx=(Math.random()-.5)*160;P.ground=false;P.mode='air';}
@@ -242,7 +267,7 @@ function wallHit(side,now){if(S.climb&&S.wander&&Math.random()<.5)startClimb(sid
 function render(now){
   if(!el)return;
   const a=actionNow(now),r=resolve(a),{R,fx}=pose(a,r);
-  if(r.url!==shown.url){const img=preload(r.url);art.replaceChildren(img);}
+  if(r.url!==shown.url){art.replaceChildren(imgFor(r.url));}
   const changed=r.url!==shown.url||R!==shown.R;shown={...shown,url:r.url,action:a,own:r.own,R,fx};
   if(changed)layout(true);
   // procedural squash, stretch, tilt and wobble only for pictures standing in for an action they weren't drawn for
@@ -254,6 +279,19 @@ function render(now){
   art.style.transform=`scale(${(sx*fx).toFixed(3)},${sy.toFixed(3)})`;
   const c=el.classList;c.toggle('fx',fx_);c.toggle('walk',a==='walk');c.toggle('held',!!P.held);c.toggle('air',air);c.toggle('happy',a==='pet'||now<P.happyUntil);c.toggle('sit',a==='sit');c.toggle('sleep',a==='sleep');
   el.dataset.action=a;}
+
+function paint(ctx){const img=art.querySelector('img');if(!img||!img.complete||!img.naturalWidth)return;const {iw,ih,R,fx}=shown;
+  ctx.save();try{ctx.translate(P.x+P.w/2,P.y+P.h/2);ctx.rotate((drawn.tilt+R)*Math.PI/180);ctx.translate(0,ih/2);ctx.scale(drawn.sx*fx,drawn.sy);
+    ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowOffsetY=3;ctx.shadowBlur=4;ctx.drawImage(img,-iw/2,-ih,iw,ih);}catch{}finally{ctx.restore();}}
+return {el,P,step,render,paint,dropped:false,
+  drop(cx){P.lastTouch=performance.now();drop(cx!=null?cx-P.w/2:undefined);},
+  hide(){if(P.held)release(0,0);},
+  reshape(url){if(shown.url===url)layout(true);},
+  resize(){layout(true);},
+  forget(url){imgs.delete(url);if(shown.url===url)shown.url='';},
+  remove(){el.remove();},
+  get action(){return shown.action;}};
+}
 
 // ---------- settings panel (plain DOM, works inside React hosts too) ----------
 function buildPanel(){
@@ -270,8 +308,9 @@ function buildPanel(){
   const radio=(v,label)=>{const l=document.createElement('label');l.style.cssText='display:inline-flex;gap:5px;align-items:center;cursor:pointer';const r=document.createElement('input');r.type='radio';r.name=kindName;r.value=v;r.onchange=()=>{if(v==='custom'&&!acts.idle){pick('idle');return;}set('kind',v);};l.append(r,label);return l;};
   const kindP=radio('bisty','Bisty'),kindC=radio('custom','Custom images');
   const thumbCss='width:36px;height:36px;object-fit:contain;border:2px dashed #b9a0f0;border-radius:8px;background:#fff;flex:none';
-  const sz=document.createElement('input');sz.type='range';sz.min=40;sz.max=260;sz.step=5;sz.oninput=()=>{set('size',+sz.value);szv.textContent=sz.value+'px';layout(true);};
+  const sz=document.createElement('input');sz.type='range';sz.min=40;sz.max=260;sz.step=5;sz.oninput=()=>{set('size',+sz.value);szv.textContent=sz.value+'px';for(const b of buddies)b.resize();};
   const szv=document.createElement('span');
+  const removeBtn=btn('Remove copies',()=>{status.textContent=removeCopies();});removeBtn.title='Remove every buddy except the first one';
 
   // per-action pictures, shown once custom images are on
   const actBox=document.createElement('div');actBox.style.cssText='margin:8px 0;padding:8px;border:1px dashed currentColor;border-radius:6px';
@@ -298,8 +337,8 @@ function buildPanel(){
     actBox,
     row(document.createTextNode('Size'),sz,szv),
     row(check('onlyMenu','Only on menus (hide during matches)'),check('wander','Wander and hop on its own'),check('climb','Climb the sides and top of the screen'),check('flip','Flip to face where it walks'),check('inClips','Show buddy in clips')),
-    row(btn('Call buddy',()=>summon()),status,file),
-    (()=>{const p=document.createElement('p');p.className='settings-note';p.textContent='Drag and throw your buddy; click it to pet it. Pictures are saved in this browser and look best with a transparent background.';return p;})());
+    row(btn('Call buddy',()=>{status.textContent=summon();}),removeBtn,status,file),
+    (()=>{const p=document.createElement('p');p.className='settings-note';p.textContent='Drag and throw your buddy; click it to pet it. Call buddy drops in another copy; copies go away when you reload. Pictures are saved in this browser and look best with a transparent background.';return p;})());
   const paint=()=>{for(const c of root.querySelectorAll('input[type=checkbox][data-k]'))c.checked=!!S[c.dataset.k];
     kindP.querySelector('input').checked=!custom();kindC.querySelector('input').checked=custom();
     actBox.hidden=!custom();
@@ -307,25 +346,23 @@ function buildPanel(){
       if(url){R.th.src=url;R.th.style.opacity='1';R.th.title=S.names[a]||'';R.uses.textContent=S.names[a]||'';}
       else{let x=FALLBACK[a];while(x&&!acts[x])x=FALLBACK[x];x=x||'idle';R.th.src=acts[x]||'';R.th.style.opacity='.35';R.uses.textContent='Uses '+LABEL[x];}
       R.clr.disabled=!url;}
-    sz.value=S.size;szv.textContent=S.size+'px';};
+    sz.value=S.size;szv.textContent=S.size+'px';
+    const n=buddies.length-1;removeBtn.disabled=n<1;removeBtn.textContent=n>0?'Remove copies ('+n+')':'Remove copies';};
   paint();listeners.add(paint);root.addEventListener('keydown',e=>e.stopPropagation());
   // drop the listener if the host removes the panel
   const mo=new MutationObserver(()=>{if(!root.isConnected&&root.dataset.mounted){listeners.delete(paint);mo.disconnect();}if(root.isConnected)root.dataset.mounted='1';});
   setTimeout(()=>{root.dataset.mounted=root.isConnected?'1':'';mo.observe(document.body,{childList:true,subtree:true});},0);
   return root;}
 
-// Draw the buddy into a clip frame. ctx is already in page (CSS pixel) coordinates.
-function paintClip(ctx){if(!visible||!S.inClips||!el||el.hidden)return;const img=art&&art.querySelector('img');if(!img||!img.complete||!img.naturalWidth)return;
-  const {iw,ih,R,fx}=shown;
-  ctx.save();try{ctx.translate(P.x+P.w/2,P.y+P.h/2);ctx.rotate((drawn.tilt+R)*Math.PI/180);ctx.translate(0,ih/2);ctx.scale(drawn.sx*fx,drawn.sy);
-    ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowOffsetY=3;ctx.shadowBlur=4;ctx.drawImage(img,-iw/2,-ih,iw,ih);}catch{}finally{ctx.restore();}}
+// Draw the buddies into a clip frame. ctx is already in page (CSS pixel) coordinates.
+function paintClip(ctx){if(!visible||!S.inClips)return;for(const b of buddies)if(!b.el.hidden)b.paint(ctx);}
 function inClips(){return !!(S.enabled&&S.inClips&&visible);}
 function start(){if(started)return;started=true;
-  const go=()=>{P.lastTouch=performance.now();build();loadCustom().then(()=>{if(visible)render(performance.now());});sync();
+  const go=()=>{build();loadCustom().then(sync);sync();
     new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
-    document.addEventListener('visibilitychange',sync);addEventListener('resize',()=>layout(true));setInterval(sync,500);};
+    document.addEventListener('visibilitychange',sync);addEventListener('resize',()=>{for(const b of buddies)b.resize();});setInterval(sync,500);};
   if(document.body)go();else document.addEventListener('DOMContentLoaded',go,{once:true});}
-return {start,set,summon,paintClip,inClips,importImage,importAction,removeCustom,removeAction,buildPanel,actions:ACTIONS.map(a=>a[0]),
-  subscribe:f=>(listeners.add(f),()=>listeners.delete(f)),get settings(){return S;},get hasCustom(){return !!acts.idle;},get action(){return shown.action;},
-  _test:{loopForever,P}};
+return {start,set,summon,removeCopies,paintClip,inClips,importImage,importAction,removeCustom,removeAction,buildPanel,actions:ACTIONS.map(a=>a[0]),
+  subscribe:f=>(listeners.add(f),()=>listeners.delete(f)),get settings(){return S;},get hasCustom(){return !!acts.idle;},get count(){return buddies.length;},get action(){return buddies[0]?buddies[0].action:'idle';},
+  _test:{loopForever,buddies,get P(){return buddies[0]&&buddies[0].P;}}};
 })();
