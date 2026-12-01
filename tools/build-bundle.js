@@ -45,6 +45,15 @@ once(" {id:'trackday',name:'Track Day',css:TRACKDAY_CSS,html:''},",
 once("'Built-in themes restyle the whole game and every QoL overlay, and QoL overlays in clips use them too. Track Day:",
   "'Built-in themes restyle the whole game and every QoL overlay, and QoL overlays in clips use them too. Dark: works like the Dark Reader browser extension, turning every colour in the menus dark while keeping its hue. Track Day:");
 
+// 5. the shimeji-style desktop buddy with per-action pictures replaces the 2.1 buddy module
+{
+  const startMark = '/* FisterQoL menu buddy: a desktop-pet that lives on the main menu.', endMark = '\n/* UI scanner:';
+  const a = r.indexOf(startMark), z = r.indexOf(endMark, a);
+  if (a < 0 || z < 0 || r.split(startMark).length !== 2) throw Error('desktop buddy module not found');
+  const buddy = fs.readFileSync(path.join(__dirname, 'buddy.js'), 'utf8').replace(/\r\n/g, '\n').trim();
+  r = r.slice(0, a) + buddy + '\n' + r.slice(z);
+}
+
 new Function(r); // syntax check
 const out = JSON.stringify({ format: b.format, version: ver, runtime: r, parser: b.parser, bisty: b.bisty });
 const sha = crypto.createHash('sha256').update(out, 'utf8').digest('hex');

@@ -2,7 +2,7 @@ This repository was originally by jaxonb423, so it most likely wont get many upd
 
 # FisterQoL
 
-A quality-of-life mod for [Fister](https://fister.fun): HUD, crosshair, camera, audio, performance, clips, music, outfits, pets, custom themes, the **Dark**, **Track Day**, **macOS style** and **Notebook Club** and **Pixel Quest** built-in themes, a **desktop buddy** (Bisty by default, or your own image) and **Bad Translator**. Everything lives in the game's Settings under the **QoL** tab.
+A quality-of-life mod for [Fister](https://fister.fun): HUD, crosshair, camera, audio, performance, clips, music, outfits, pets, custom themes, the **Dark**, **Track Day**, **macOS style** and **Notebook Club** and **Pixel Quest** built-in themes, a Shimeji-style **desktop buddy** (Bisty by default, or your own pictures for each action) and **Bad Translator**. Everything lives in the game's Settings under the **QoL** tab.
 
 ## Install (browser)
 
@@ -64,6 +64,33 @@ All of them are also templates in Theme Creator, so you can copy one and tweak i
 ## Themes in the Clips window
 
 Track Day, the three-colour gradient, and the Midnight and Neon Arcade templates in Theme Creator style the Clips list and the clip editor, including the game's newer window style. Themes you made from an unchanged Midnight, Neon Arcade or Track Day template are upgraded automatically; themes you've edited are left as they are.
+
+## Desktop buddy
+
+Settings → QoL → Customization → **Desktop buddy**. A little desktop pet that lives on top of the game, a bit like Shimeji: it walks around, sits down, dozes off when you leave it alone, hops, climbs up the sides of the screen and crawls along the top. Drag it, throw it (throw it hard at a side and it may grab on), or click it to pet it.
+
+It's Bisty by default. Pick **Custom images** to use your own pictures, one per action. Every one is optional except Idle, and an action without a picture uses the one listed next to it:
+
+| Action | When it shows | Without a picture, uses |
+|---|---|---|
+| Idle | Standing around | (required) |
+| Walk | Walking along the bottom | Idle |
+| Sit | Sitting down for a rest | Idle |
+| Sleep | Dozing off after a while with nothing to do | Sit |
+| Ascend | Going up: hopping, or thrown upwards | Mid-air |
+| Mid-air | The top of a jump | Idle |
+| Fall | Coming down | Mid-air |
+| Thrown | Tumbling after a hard throw | Mid-air |
+| Land | Right after landing | Idle |
+| Held | Being dragged | Mid-air |
+| Climb | Climbing a side of the screen | Walk (turned on its side) |
+| Ceiling | Crawling along the top | Climb (or Walk, upside down) |
+| Pet | Right after you click it | Idle |
+
+- PNG, GIF, WebP, JPEG and SVG all work. **Animated GIFs, WebPs and PNGs always loop**, even ones saved to play only once.
+- Pictures should face right; tick *My pictures face left* if yours face left.
+- Pictures drawn for an action are shown as they are; a picture standing in for another action gets a bit of squash, wobble and tilt so it still looks alive.
+- Pictures are saved in your browser. An image imported before 2.4.3 becomes the Idle picture.
 
 ## Plugins
 
