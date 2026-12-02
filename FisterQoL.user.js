@@ -2,7 +2,7 @@
 // @name         Fister QoL — Browser
 // @namespace    fister-qol.local
 // @author       jaxonb423
-// @version      2.4.4
+// @version      2.4.5
 // @description  The all-in-one Fister quality-of-life pack: HUD, crosshair, clips, themes and much more, all in the QoL tab.
 // @match        https://fister.fun/*
 // @match        https://www.fister.fun/*
@@ -15,7 +15,6 @@
 // @grant        GM_xmlhttpRequest
 // @connect      raw.githubusercontent.com
 // @connect      githubusercontent.com
-// @connect      translate.googleapis.com
 // @updateURL    https://raw.githubusercontent.com/PhoenixDoesStuff/FisterQol/main/FisterQoL.user.js
 // @downloadURL  https://raw.githubusercontent.com/PhoenixDoesStuff/FisterQol/main/FisterQoL.user.js
 // @noframes
@@ -33,18 +32,9 @@ if(pageUrl.pathname!=='/')return;
 if(pageUrl.searchParams.get('qol')==='off'){pageUrl.searchParams.delete('qol');history.replaceState(history.state,'',pageUrl.href);}
 if(window.__fisterQolBrowserLoading||window.__fisterRuntimeLoaded)return;
 window.__fisterQolBrowserLoading=true;
-// Bad Translator (QoL > Fun) reaches Google Translate through Tampermonkey, which the game page can't do itself.
-// Only https://translate.googleapis.com is allowed through this bridge.
-if(typeof GM_xmlhttpRequest==='function'&&!window.__fisterQolHttpGet){
- const qolHttpGet=(url,timeout)=>new Promise((resolve,reject)=>{let u;try{u=new URL(String(url));}catch{reject(Error('Bad URL'));return;}
-  if(u.protocol!=='https:'||u.hostname!=='translate.googleapis.com'){reject(Error('Only Google Translate is allowed'));return;}
-  GM_xmlhttpRequest({method:'GET',url:u.href,timeout:Math.min(60000,Number(timeout)||20000),anonymous:true,
-   onload:r=>resolve({status:r.status,text:String(r.responseText||'')}),onerror:()=>resolve({status:0,text:'network error'}),ontimeout:()=>resolve({status:0,text:'timeout'})});});
- try{Object.defineProperty(window,'__fisterQolHttpGet',{value:qolHttpGet,configurable:false,writable:false});}catch{}
-}
 // The heavy parts (QoL runtime, JS parser, Bisty) live in a bundle on GitHub so this script stays small
 // and Tampermonkey can inject it before the game starts. Downloaded once, checked against this fingerprint, then cached.
-const QOL_BUNDLE={version:"2.4.4",sha256:"8c800a382e2f8156a77c98701d6b3ef6560ec1e52ff7b88e8c70d95995d769c8",url:"https://raw.githubusercontent.com/PhoenixDoesStuff/FisterQol/main/dist/fisterqol-bundle-2.4.4-8c800a382e.json"};
+const QOL_BUNDLE={version:"2.4.5",sha256:"e044590662719ffee3b58d363946c3c307bde413c59b95c0fd13ee13d2db3208",url:"https://raw.githubusercontent.com/PhoenixDoesStuff/FisterQol/main/dist/fisterqol-bundle-2.4.5-e044590662.json"};
 let RUNTIME='',IMG='';
 function qolBundleDb(){return new Promise((res,rej)=>{const r=indexedDB.open('fister-qol-bundle',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function qolBundleIdb(mode,fn){const db=await qolBundleDb();try{return await new Promise((res,rej)=>{const tx=db.transaction('b',mode),q=fn(tx.objectStore('b'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error);});}finally{db.close();}}

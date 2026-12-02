@@ -54,6 +54,26 @@ once("'Built-in themes restyle the whole game and every QoL overlay, and QoL ove
   r = r.slice(0, a) + buddy + '\n' + r.slice(z);
 }
 
+// 6. Bad Translator is removed: its module, its QoL > Fun group, its settings, and the translations it saved
+{
+  const startMark = '// ---- Bad Translator (QoL > Fun)', endMark = '_test:{parseMany,parseSingle,chain,wants,translateMany}};\n})();\n';
+  const a = r.indexOf(startMark), z = r.indexOf(endMark, a);
+  if (a < 0 || z < 0 || r.split(startMark).length !== 2 || r.split(endMark).length !== 2) throw Error('Bad Translator module not found');
+  r = r.slice(0, a) + "// Bad Translator was removed in 2.4.5; forget the translations it saved.\ntry{indexedDB.deleteDatabase('fister-qol-bad-translate');}catch{}\n" + r.slice(z + endMark.length);
+}
+{
+  const startMark = ",jsx('div',{'data-fq-no-translate':'',children:jsxs(FisterThemeGroup,{legend:'Bad Translator',";
+  const endMark = "children:'Forget saved translations'})]})})";
+  const a = r.indexOf(startMark), z = r.indexOf(endMark, a);
+  if (a < 0 || z < 0 || r.split(startMark).length !== 2 || r.split(endMark).length !== 2) throw Error('Bad Translator settings group not found');
+  r = r.slice(0, a) + r.slice(z + endMark.length);
+}
+once("__fisterNative.sP.useEffect(()=>typeof fisterBadTranslate!=='undefined'?fisterBadTranslate.subscribe(()=>refresh(x=>x+1)):undefined,[]);", '');
+once('badTranslate:false,badTranslateRounds:1000,', '');
+once('badTranslateRounds:[1,1000],', '');
+for (const s of ['fisterBadTranslate', 'badTranslate', 'Bad Translator', 'translate.googleapis', '__fisterQolHttpGet'])
+  if (s !== 'Bad Translator' ? r.includes(s) : r.split(s).length !== 2) throw Error('Bad Translator leftover: ' + s);
+
 new Function(r); // syntax check
 const out = JSON.stringify({ format: b.format, version: ver, runtime: r, parser: b.parser, bisty: b.bisty });
 const sha = crypto.createHash('sha256').update(out, 'utf8').digest('hex');
