@@ -74,6 +74,13 @@ once('badTranslateRounds:[1,1000],', '');
 for (const s of ['fisterBadTranslate', 'badTranslate', 'Bad Translator', 'translate.googleapis', '__fisterQolHttpGet'])
   if (s !== 'Bad Translator' ? r.includes(s) : r.split(s).length !== 2) throw Error('Bad Translator leftover: ' + s);
 
+// 7. the UI editor: point at any part of the game and restyle it, saved into a Theme Creator theme
+once('\nfunction FisterThemeCreatorPanel(){',
+  '\n' + fs.readFileSync(path.join(__dirname, 'ui-editor.js'), 'utf8').replace(/\r\n/g, '\n').trim() + '\n\nfunction FisterThemeCreatorPanel(){');
+once("['customization',FisterThemeCreatorPanel]", "['customization',FisterUiEditorPanel],['customization',FisterThemeCreatorPanel]");
+once("row([btn(T.picking?'Picking…':'Pick element',()=>T.pick(),T.picking),",
+  "row([btn('UI editor…',()=>fisterUiEditor.open()),btn(T.picking?'Picking…':'Pick element',()=>T.pick(),T.picking),");
+
 new Function(r); // syntax check
 const out = JSON.stringify({ format: b.format, version: ver, runtime: r, parser: b.parser, bisty: b.bisty });
 const sha = crypto.createHash('sha256').update(out, 'utf8').digest('hex');

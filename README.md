@@ -2,7 +2,7 @@ This repository was originally by jaxonb423, so it most likely wont get many upd
 
 # FisterQoL
 
-A quality-of-life mod for [Fister](https://fister.fun): HUD, crosshair, camera, audio, performance, clips, music, outfits, pets, custom themes, the **Dark**, **Track Day**, **macOS style** and **Notebook Club** and **Pixel Quest** built-in themes and a Shimeji-style **desktop buddy** (Bisty by default, or your own pictures for each action). Everything lives in the game's Settings under the **QoL** tab.
+A quality-of-life mod for [Fister](https://fister.fun): HUD, crosshair, camera, audio, performance, clips, music, outfits, pets, custom themes with a point-and-click **UI editor**, the **Dark**, **Track Day**, **macOS style** and **Notebook Club** and **Pixel Quest** built-in themes and a Shimeji-style **desktop buddy** (Bisty by default, or your own pictures for each action). Everything lives in the game's Settings under the **QoL** tab.
 
 ## Install (browser)
 
@@ -51,6 +51,16 @@ Settings → QoL → Customization → **Built-in theme**:
 - **Pixel Quest:** retro RPG menus: black boxes with thick white pixel borders, a blocky monospace font, yellow for whatever is selected with a little arrow cursor, chunky segmented gauges and boxed-text notifications.
 
 All of them are also templates in Theme Creator, so you can copy one and tweak it.
+
+## UI editor
+
+QoL → Customization → **UI editor** (or **Ctrl+Shift+F8** anywhere, including in a match) lets you restyle any part of the game without writing CSS.
+
+- **Pick a part** and point at it, or choose one from the list (Health bar, Health bar fill, Crosshair, Kill feed, Ping, Round timer, Killstreak counter and more). Scroll while pointing to go to a bigger or smaller part. In a match, press Esc first: the pause menu steps aside while you point, and **H** brings it back if you want to edit the menu itself.
+- For the part you picked: text, background and glow colours, a background picture (cover, fit, stretch or tile), border and rounding, scale, position, rotation, opacity, hiding it, font, text size and bold, and replacing its text.
+- **Stick text or images on it**, or choose **Anywhere on screen** to place them over the game. Drag the pink ✥ handle to move a part.
+- Parts that are hidden right now (the health bar outside a match, say) can be shown while you edit them.
+- Edits are saved into a custom theme (your active one, or a new "My UI"), so you can share them like any other theme from **Theme creator**. **Save** keeps them, **Cancel** throws away what you changed since opening. Ctrl+Shift+F9 still turns custom themes off if something goes wrong.
 
 ## Themes in the Clips window
 
