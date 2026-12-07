@@ -2,7 +2,7 @@
 // @name         Fister QoL — Browser
 // @namespace    fister-qol.local
 // @author       jaxonb423
-// @version      2.5.0
+// @version      2.5.1
 // @description  The all-in-one Fister quality-of-life pack: HUD, crosshair, clips, themes and much more, all in the QoL tab.
 // @match        https://fister.fun/*
 // @match        https://www.fister.fun/*
@@ -34,7 +34,7 @@ if(window.__fisterQolBrowserLoading||window.__fisterRuntimeLoaded)return;
 window.__fisterQolBrowserLoading=true;
 // The heavy parts (QoL runtime, JS parser, Bisty) live in a bundle on GitHub so this script stays small
 // and Tampermonkey can inject it before the game starts. Downloaded once, checked against this fingerprint, then cached.
-const QOL_BUNDLE={version:"2.5.0",sha256:"c636f8d10ffd594c9a9f6a10e017b33de17f3d0aa6ef10575c5bcb60ecc849ec",url:"https://raw.githubusercontent.com/PhoenixDoesStuff/FisterQol/main/dist/fisterqol-bundle-2.5.0-c636f8d10f.json"};
+const QOL_BUNDLE={version:"2.5.1",sha256:"12570754f6fce730ea132f0456f49c9df74f0eb7d2c67077dd4e596082b7967c",url:"https://raw.githubusercontent.com/PhoenixDoesStuff/FisterQol/main/dist/fisterqol-bundle-2.5.1-12570754f6.json"};
 let RUNTIME='',IMG='';
 function qolBundleDb(){return new Promise((res,rej)=>{const r=indexedDB.open('fister-qol-bundle',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function qolBundleIdb(mode,fn){const db=await qolBundleDb();try{return await new Promise((res,rej)=>{const tx=db.transaction('b',mode),q=fn(tx.objectStore('b'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error);});}finally{db.close();}}

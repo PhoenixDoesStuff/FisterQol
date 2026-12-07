@@ -23,3 +23,8 @@ input:-webkit-autofill,textarea:-webkit-autofill,select:-webkit-autofill{backgro
 [data-fqdr-fg]{color:var(--fqdr-fg)!important}
 [data-fqdr-bd]{border-color:var(--fqdr-bd)!important}
 [data-fqdr-sh]{box-shadow:var(--fqdr-sh)!important}
+/* Ticks in toggles: the game draws them as black pictures (or black text), which colour conversion can't reach. */
+html:not(#fq-dk) .fister-react95-checkbox input:checked+span{background-image:url("data:image/svg+xml,%3Csvg%20width%3D%227%22%20height%3D%228%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M.014%201.897L0%205.905h.998l.015%201.084h.998v1.013h.984v-.999l.999.015.014-.885h.984V5.006h.999V3.994h.998L7.003%200l-.998.014v.999L5.006.998V2.14l-.998.015v.856l-.998.014v.984H1.997l-.014-.97-.985-.014L.984%201.91l-.97-.014z%22%2F%3E%3C%2Fsvg%3E")!important}
+html:not(#fq-dk) .fister-react95-checkbox input:checked:disabled+span{background-image:url("data:image/svg+xml,%3Csvg%20width%3D%227%22%20height%3D%228%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20fill%3D%22%238a8a8a%22%20d%3D%22M.014%201.897L0%205.905h.998l.015%201.084h.998v1.013h.984v-.999l.999.015.014-.885h.984V5.006h.999V3.994h.998L7.003%200l-.998.014v.999L5.006.998V2.14l-.998.015v.856l-.998.014v.984H1.997l-.014-.97-.985-.014L.984%201.91l-.97-.014z%22%2F%3E%3C%2Fsvg%3E")!important}
+html:not(#fq-dk) .win95-checkbox .checkmark{color:#fff!important}
+html:not(#fq-dk) .win95-checkbox-control.disabled .win95-checkbox .checkmark{color:#8a8a8a!important}
