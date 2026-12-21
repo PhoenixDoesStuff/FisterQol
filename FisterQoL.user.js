@@ -2,7 +2,7 @@
 // @name         Fister QoL — Browser
 // @namespace    fister-qol.local
 // @author       jaxonb423
-// @version      2.5.1
+// @version      2.5.2
 // @description  The all-in-one Fister quality-of-life pack: HUD, crosshair, clips, themes and much more, all in the QoL tab.
 // @match        https://fister.fun/*
 // @match        https://www.fister.fun/*
@@ -34,7 +34,7 @@ if(window.__fisterQolBrowserLoading||window.__fisterRuntimeLoaded)return;
 window.__fisterQolBrowserLoading=true;
 // The heavy parts (QoL runtime, JS parser, Bisty) live in a bundle on GitHub so this script stays small
 // and Tampermonkey can inject it before the game starts. Downloaded once, checked against this fingerprint, then cached.
-const QOL_BUNDLE={version:"2.5.1",sha256:"12570754f6fce730ea132f0456f49c9df74f0eb7d2c67077dd4e596082b7967c",url:"https://raw.githubusercontent.com/PhoenixDoesStuff/FisterQol/main/dist/fisterqol-bundle-2.5.1-12570754f6.json"};
+const QOL_BUNDLE={version:"2.5.2",sha256:"34f0c739803d65c4df8d3879e6aa3e7750a880c0d728a171196138093cca035e",url:"https://raw.githubusercontent.com/PhoenixDoesStuff/FisterQol/main/dist/fisterqol-bundle-2.5.2-34f0c73980.json"};
 let RUNTIME='',IMG='';
 function qolBundleDb(){return new Promise((res,rej)=>{const r=indexedDB.open('fister-qol-bundle',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function qolBundleIdb(mode,fn){const db=await qolBundleDb();try{return await new Promise((res,rej)=>{const tx=db.transaction('b',mode),q=fn(tx.objectStore('b'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error);});}finally{db.close();}}
@@ -74,7 +74,8 @@ function absoluteImports(source,url){
 // Decode only literal calls to the build's own string table. Tokenization keeps
 // strings, regexes, comments, and shadowed property names intact.
 function readableClient(source){
- const decoder=source.match(/function ([\w$]+)\(([\w$]+),[\w$]+\)\{return \2-=0,([\w$]+)\(\)\[\2\]\}/);
+ // The decoder converts its index to a number first: `e-=0` in older builds, `e=+e` since December 2026.
+ const decoder=source.match(/function ([\w$]+)\(([\w$]+),[\w$]+\)\{return \2(?:-=0|=\+\2),([\w$]+)\(\)\[\2\]\}/);
  if(!decoder)throw Error('Unsupported client string-table layout.');
  const tableStart=source.indexOf('function '+decoder[3]+'(){');
  const parseStart=source.indexOf('JSON.parse(`',tableStart);
@@ -113,19 +114,20 @@ function patchMain(raw,url){
  let source=readableClient(raw);
  // Required: without these the QoL settings tab cannot be built. Everything after them is optional:
  // when the game changes one of those spots, only that feature is switched off and the rest still loads.
- const jsx=binding(source,/function [\w$]+\(\{className:e,compact:t=!1,type:n=`button`,\.\.\.r\}\)\{return\(0,([\w$]+)\.jsx\)/,'JSX');
- const jsxPattern=regexName(jsx);
+ // React calls are `(0,J.jsx)(...)` in older builds and `J.jsx(...)` since December 2026; both are accepted.
+ const jsx=binding(source,/function [\w$]+\(\{className:e,compact:t=!1,type:n=`button`,\.\.\.r\}\)\{return ?(?:\(0,)?([\w$]+)\.jsx\b/,'JSX');
+ const jsxPattern=regexName(jsx),jsxCall='(?:\\(0,'+jsxPattern+'\\.jsx\\)|'+jsxPattern+'\\.jsx)';
  const reactBlock=source.match(new RegExp('var ([\\w$]+)=([\\w$]+)\\(([\\w$]+)\\(\\),1\\),([\\w$]+)=([\\w$]+)\\(\\),([\\w$]+)=([\\w$]+)\\(\\),'+jsxPattern+'=([\\w$]+)\\(\\),'));
  if(!reactBlock)throw Error('Cannot identify native React modules.');
  const button=binding(source,/function ([\w$]+)\(\{className:e,compact:t=!1,type:n=`button`,\.\.\.r\}\)/,'Button');
  const group=binding(source,/function ([\w$]+)\(\{children:e,className:t,disabled:n,id:r,legend:i,style:a\}\)/,'Group');
- const checkbox=binding(source,/function [\w$]+\(\{className:e,defaultChecked:t,disabled:n,hint:r,id:i,label:a\}\)\{let o=\(0,[\w$]+\.jsx\)\(([\w$]+),/,'Checkbox');
+ const checkbox=binding(source,/function [\w$]+\(\{className:e,defaultChecked:t,disabled:n,hint:r,id:i,label:a\}\)\{let o=(?:\(0,[\w$]+\.jsx\)|[\w$]+\.jsx)\(([\w$]+),/,'Checkbox');
  const imports=importBindings(source),controls=imports.find(i=>Object.values(i.names).includes(checkbox));
  if(!controls?.names.c||!controls.names.l)throw Error('Native slider/select bindings changed.');
- const panel=binding(source,/function ([\w$]+)\(\)\{return\(0,[\w$]+\.jsxs\)\(`div`,\{className:"settings-tab-content active",id:"settings-main"/,'General settings');
- const tabMatch=source.match(new RegExp('\\(0,'+jsxPattern+'\\.jsx\\)\\(([\\w$]+),\\{active:!0,dataTab:"settings-main",id:"settings-main-tab",title:"General"\\}\\)'));
+ const panel=binding(source,/function ([\w$]+)\(\)\{return ?(?:\(0,[\w$]+\.jsxs\)|[\w$]+\.jsxs)\(`div`,\{className:"settings-tab-content active",id:"settings-main"/,'General settings');
+ const tabMatch=source.match(new RegExp(jsxCall+'\\(([\\w$]+),\\{active:!0,dataTab:"settings-main",id:"settings-main-tab",title:"General"\\}\\)'));
  if(!tabMatch)throw Error('Native Settings tabs changed.');
- const call='(0,'+jsx+'.jsx)';
+ const call=source.includes('(0,'+jsx+'.jsx)(')?'(0,'+jsx+'.jsx)':jsx+'.jsx';
  const skipped=[];
  const opt=(label,fn)=>{try{return fn();}catch(error){skipped.push(label);return null;}};
  const optEdit=(label,fn)=>{try{const next=fn(source);if(typeof next==='string')source=next;}catch(error){skipped.push(label);}};
