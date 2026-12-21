@@ -4,6 +4,8 @@ This repository was originally by jaxonb423, so it most likely wont get many upd
 
 A quality-of-life mod for [Fister](https://fister.fun): HUD, crosshair, camera, audio, performance, clips, music, outfits, pets, custom themes with a point-and-click **UI editor**, the **Dark**, **Track Day**, **macOS style** and **Notebook Club** and **Pixel Quest** built-in themes and a Shimeji-style **desktop buddy** (Bisty by default, or your own pictures for each action). Everything lives in the game's Settings under the **QoL** tab.
 
+Downloads for every version, browser and Steam, are on the [Releases](https://github.com/PhoenixDoesStuff/FisterQol/releases) page.
+
 ## Install (browser)
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/).
@@ -110,7 +112,13 @@ If the runtime can't be downloaded or doesn't match, that launch runs without Qo
 
 ## Publishing an update
 
-Upload the new `dist/` file first, then the new `FisterQoL.user.js` (with a higher `@version`). Old `dist/` files can be removed once players have updated.
+Every version is published as a [GitHub Release](https://github.com/PhoenixDoesStuff/FisterQol/releases) with both the browser and the Steam version attached:
+
+1. `node tools/build-bundle.js <version>` makes the new `dist/` file and points `FisterQoL.user.js` at it (with the higher `@version`). Commit and push both: Tampermonkey updates from `main`.
+2. In [fister-plugin-manager](https://github.com/PhoenixDoesStuff/fister-plugin-manager), `sh steam/release.sh <launcher version>` publishes a Steam launcher that carries the new FisterQoL.
+3. `sh tools/release.sh` publishes the release here, tagged `v<version>`, with `FisterQoL.user.js`, its `dist/` bundle and the Steam launcher (Windows and Linux). It stops if the Steam launcher carries a different FisterQoL version.
+
+Old `dist/` files can be removed once players have updated.
 
 ## Licenses
 
